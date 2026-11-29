@@ -107,6 +107,7 @@ class _MultitypeBottomViewState extends State<MultitypeBottomView> {
                         Expanded(
                           child: MaterialButton(
                             height: 48,
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                             onPressed: () {
                               widget.onChanged(widget.items[i]);
                               Navigator.of(context).pop();
@@ -115,7 +116,8 @@ class _MultitypeBottomViewState extends State<MultitypeBottomView> {
                               padding: const EdgeInsets.symmetric(horizontal: 16.0),
                               child: Container(
                                 width: 240,
-                                height: 32,
+                                constraints: const BoxConstraints(minHeight: 32),
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                 decoration: widget.items[i] == widget.current
                                     ? BoxDecoration(
                                         color: Theme.of(context).colorScheme.secondary.withOpacity(0.1),
