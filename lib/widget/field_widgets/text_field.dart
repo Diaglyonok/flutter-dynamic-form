@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dynamic_form/utils/colored_cupertino_handles.dart';
+import 'package:flutter_dynamic_form/widget/dynamic_form.dart';
 
 import '../../model/auto_calculate_field.dart';
 import '../../model/dynamic_form_models.dart';
@@ -233,6 +234,9 @@ class _DynamicTextFieldState extends State<DynamicTextField> {
             counterStyle: widget.field.maxLength != null ? decoration.counterStyle : null,
             hintText: widget.hintText,
             labelText: caption,
+            errorText: context
+                .findAncestorStateOfType<DynamicFormState>()
+                ?.externalErrorOf(widget.field.fieldId),
             errorMaxLines: 100,
           ),
         ),

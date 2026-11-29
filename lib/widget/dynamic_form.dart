@@ -81,6 +81,9 @@ class DynamicFormState extends State<DynamicForm> {
 
   Map<String, CompositeValue> values = {};
   //Map<String, String> errors = {};
+
+  /// Errors set from outside the form, see [setExternalError].
+  final Map<String, String> _externalErrors = {};
   final formKey = GlobalKey<FormState>(debugLabel: 'form_key');
 
   DynamicFormValidators? validators;
@@ -322,6 +325,23 @@ class DynamicFormState extends State<DynamicForm> {
 
     _commonOnChanged(value, field);
   }
+
+  /// Shows [error] under the field [fieldId] like a validation error (null
+  /// clears it). Unlike a validator it does not block [getValues] or
+  /// [getFilledFields]: a warning the caller computes itself (e.g. dates taken
+  /// by another booking). A failing validator's own error takes precedence.
+  void setExternalError(String fieldId, String? error) {
+    if (_externalErrors[fieldId] == error) return;
+    if (error == null) {
+      _externalErrors.remove(fieldId);
+    } else {
+      _externalErrors[fieldId] = error;
+    }
+    setState(() {});
+  }
+
+  /// The error set by [setExternalError] for [fieldId].
+  String? externalErrorOf(String fieldId) => _externalErrors[fieldId];
 
   Map<String, CompositeValue>? getValues({bool withValidate = true}) {
     if (!withValidate || (formKey.currentState?.validate() ?? false)) {
