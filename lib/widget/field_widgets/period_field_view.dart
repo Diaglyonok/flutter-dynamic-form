@@ -394,6 +394,12 @@ class CalendarPage extends StatefulWidget {
   /// and this widget is centered over its days (the only part taking taps).
   final Widget? beforeMinDateOverlay;
 
+  /// Picks one day instead of a range: no start/end row and no Clear/Done
+  /// bar, [initStart] is the marked day, and a tap on a day closes the page
+  /// and calls [onDatesChanged] with `(day, day)`. Closed periods are shown
+  /// but don't block the day.
+  final bool singleDate;
+
   const CalendarPage({
     super.key,
     required this.initStart,
@@ -407,6 +413,7 @@ class CalendarPage extends StatefulWidget {
     this.onMonthLoaded,
     this.fixedEnd,
     this.beforeMinDateOverlay,
+    this.singleDate = false,
   });
 
   @override
@@ -432,7 +439,7 @@ class _CalendarPageState extends State<CalendarPage> {
   @override
   void initState() {
     startDate = widget.initStart;
-    endDate = widget.initEnd;
+    endDate = widget.singleDate ? widget.initStart : widget.initEnd;
 
     final fixedEnd = widget.fixedEnd;
     if (fixedEnd != null) {
@@ -567,107 +574,109 @@ class _CalendarPageState extends State<CalendarPage> {
         widget.fixedEnd != null ? startDate == null : startDate == null && endDate == null;
     return Column(
       children: [
-        SizedBox(
-          height: 32,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              const SizedBox(
-                width: 8,
-              ),
-              MaterialButton(
-                onPressed: clearDisabled
-                    ? null
-                    : () {
-                        selectedManually = null;
-                        startDate = null;
-                        endDate = widget.fixedEnd;
-                        setState(() {});
-                      },
-                child: Text(
-                  custom.clearButtonText ?? context.dfl.clear,
-                  textAlign: TextAlign.left,
-                  style: custom.clearButtonStyle ??
-                      Theme.of(context).textTheme.labelLarge!.copyWith(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .error
-                                .withOpacity(clearDisabled ? 0.4 : 1.0),
-                          ),
-                ),
-              ),
-              const Spacer(),
-              MaterialButton(
-                onPressed: _okAvailable
-                    ? () {
-                        final a = startDate != null;
-                        final b = endDate != null;
-
-                        Navigator.of(context).pop();
-
-                        if (a == b) {
-                          widget.onDatesChanged?.call(startDate, endDate, clear: !a && !b);
-                        }
-                      }
-                    : null,
-                child: Text(
-                  custom.okButtonText ?? context.dfl.done,
-                  textAlign: TextAlign.right,
-                  style: (custom.okButtonStyle ??
-                          Theme.of(context)
-                              .textTheme
-                              .labelLarge!
-                              .copyWith(color: Theme.of(context).colorScheme.secondary))
-                      .copyWith(
-                    color: (custom.okButtonStyle?.color ?? Theme.of(context).colorScheme.secondary)
-                        .withOpacity(_okAvailable ? 1.0 : 0.5),
-                  ),
-                ),
-              ),
-              const SizedBox(
-                width: 8,
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 8, left: 28, right: 28),
-          child: SizedBox(
+        if (!widget.singleDate) ...[
+          SizedBox(
+            height: 32,
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                Expanded(
-                  child: _buildDate(
-                    onTap: () {
-                      selectedManually = _Selectable.first;
-                      setState(() {});
-                    },
-                    name: custom.startDateText ?? context.dfl.startDate,
-                    value: startDateValue,
-                    isSelected: selectedManually == _Selectable.first ||
-                        selectedManually == null &&
-                            (startDateValue == null || endDateValue != null),
+                const SizedBox(
+                  width: 8,
+                ),
+                MaterialButton(
+                  onPressed: clearDisabled
+                      ? null
+                      : () {
+                          selectedManually = null;
+                          startDate = null;
+                          endDate = widget.fixedEnd;
+                          setState(() {});
+                        },
+                  child: Text(
+                    custom.clearButtonText ?? context.dfl.clear,
+                    textAlign: TextAlign.left,
+                    style: custom.clearButtonStyle ??
+                        Theme.of(context).textTheme.labelLarge!.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .error
+                                  .withOpacity(clearDisabled ? 0.4 : 1.0),
+                            ),
                   ),
                 ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: _buildDate(
-                    onTap: widget.fixedEnd != null
-                        ? null
-                        : () {
-                            selectedManually = _Selectable.second;
-                            setState(() {});
-                          },
-                    name: custom.endDateText ?? context.dfl.endDate,
-                    value: endDateValue,
-                    isSelected: selectedManually == _Selectable.second ||
-                        selectedManually == null &&
-                            (startDateValue != null && endDateValue == null),
+                const Spacer(),
+                MaterialButton(
+                  onPressed: _okAvailable
+                      ? () {
+                          final a = startDate != null;
+                          final b = endDate != null;
+
+                          Navigator.of(context).pop();
+
+                          if (a == b) {
+                            widget.onDatesChanged?.call(startDate, endDate, clear: !a && !b);
+                          }
+                        }
+                      : null,
+                  child: Text(
+                    custom.okButtonText ?? context.dfl.done,
+                    textAlign: TextAlign.right,
+                    style: (custom.okButtonStyle ??
+                            Theme.of(context)
+                                .textTheme
+                                .labelLarge!
+                                .copyWith(color: Theme.of(context).colorScheme.secondary))
+                        .copyWith(
+                      color: (custom.okButtonStyle?.color ?? Theme.of(context).colorScheme.secondary)
+                          .withOpacity(_okAvailable ? 1.0 : 0.5),
+                    ),
                   ),
+                ),
+                const SizedBox(
+                  width: 8,
                 ),
               ],
             ),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8, left: 28, right: 28),
+            child: SizedBox(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildDate(
+                      onTap: () {
+                        selectedManually = _Selectable.first;
+                        setState(() {});
+                      },
+                      name: custom.startDateText ?? context.dfl.startDate,
+                      value: startDateValue,
+                      isSelected: selectedManually == _Selectable.first ||
+                          selectedManually == null &&
+                              (startDateValue == null || endDateValue != null),
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: _buildDate(
+                      onTap: widget.fixedEnd != null
+                          ? null
+                          : () {
+                              selectedManually = _Selectable.second;
+                              setState(() {});
+                            },
+                      name: custom.endDateText ?? context.dfl.endDate,
+                      value: endDateValue,
+                      isSelected: selectedManually == _Selectable.second ||
+                          selectedManually == null &&
+                              (startDateValue != null && endDateValue == null),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
         Expanded(
           child: PagedVerticalCalendar(
             minDate: _firstShownDate,
@@ -852,6 +861,12 @@ class _CalendarPageState extends State<CalendarPage> {
                   _maxDate != null && date.isAfter(_maxDate!);
 
               if (isDisabled) {
+                return;
+              }
+
+              if (widget.singleDate) {
+                Navigator.of(context).pop();
+                widget.onDatesChanged?.call(date, date);
                 return;
               }
 
