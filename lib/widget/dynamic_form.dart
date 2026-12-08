@@ -597,6 +597,7 @@ class DynamicFormState extends State<DynamicForm> {
       widgetList.add(fieldWidget == null
           ? const SizedBox()
           : Expanded(
+              flex: field.flexes != null && i < field.flexes!.length ? field.flexes![i] : 1,
               child: fieldWidget,
             ));
 
