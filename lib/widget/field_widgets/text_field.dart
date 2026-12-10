@@ -138,6 +138,8 @@ class _DynamicTextFieldState extends State<DynamicTextField> {
                 ? Theme.of(context).colorScheme.onSurface.withOpacity(0.44)
                 : Theme.of(context).colorScheme.onSurface);
     final caption = (widget.label) + (widget.required ? ' *' : '');
+    // Field.hint: the default value as a placeholder, visible without focus.
+    final fieldHint = widget.field.hint;
 
     final decoration = (widget.decoration ?? DynamicTextField.defaultDecoration(context));
     final suffixIcon = widget.suffixIcon ??
@@ -232,7 +234,11 @@ class _DynamicTextFieldState extends State<DynamicTextField> {
                 ? null
                 : suffixIcon,
             counterStyle: widget.field.maxLength != null ? decoration.counterStyle : null,
-            hintText: widget.hintText,
+            hintText: widget.hintText ?? fieldHint,
+            hintStyle: fieldHint != null
+                ? style.copyWith(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4))
+                : null,
+            floatingLabelBehavior: fieldHint != null ? FloatingLabelBehavior.always : null,
             labelText: caption,
             errorText: context
                 .findAncestorStateOfType<DynamicFormState>()

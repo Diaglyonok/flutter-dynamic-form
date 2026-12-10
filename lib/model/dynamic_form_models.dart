@@ -79,6 +79,11 @@ class Field {
   final FieldTypes fieldType;
   final String label;
 
+  /// Placeholder in an empty text field: the value used while the field is
+  /// empty (a default taken from elsewhere). Shown with the label floated
+  /// above it, in the value's text style, dimmed. Null: no placeholder.
+  final String? hint;
+
   final bool? maskText;
   final int? maxLength;
   final TextInputType? customInputType;
@@ -107,6 +112,7 @@ class Field {
     required this.fieldId,
     required this.fieldType,
     required this.label,
+    this.hint,
     this.customTextStyle,
     this.getFormatters,
     this.minLines,
@@ -149,6 +155,7 @@ class Field {
       skipFocus: skipFocus,
       minLines: minLines,
       label: label,
+      hint: hint,
       suffixIconBuilder: suffixIconBuilder,
       maskText: maskText,
       infoCallback: infoCallback,
@@ -179,6 +186,7 @@ class Field {
       readOnly: readOnly,
       skipFocus: skipFocus,
       label: newLabel ?? label,
+      hint: hint,
       maskText: maskText,
       suffixIconBuilder: suffixIconBuilder,
       shouldShowInfo: shouldShowInfo,
